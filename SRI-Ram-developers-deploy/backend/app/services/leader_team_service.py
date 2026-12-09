@@ -28,6 +28,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Dict, Iterable, List, Optional
+from uuid import UUID
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -391,7 +392,7 @@ def directory(db: Session, acct: LeaderAccount, *, q: Optional[str] = None, heal
             plots[str(uid)].append(str(plot_no))
         from backend.app.models.land import LandRecord
         numbers = {str(i): n for i, n in db.query(LandRecord.id, LandRecord.plot_number).filter(
-            LandRecord.id.in_({p for v in plots.values() for p in v})).all()} if plots else {}
+            LandRecord.id.in_({UUID(p) for v in plots.values() for p in v})).all()} if plots else {}
         plots = {u: sorted(numbers.get(p, "") for p in v if numbers.get(p)) for u, v in plots.items()}
     needle = (q or "").strip().lower()
     items: List[dict] = []

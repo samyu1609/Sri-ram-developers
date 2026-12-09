@@ -44,15 +44,13 @@ def test_leader_number_follows_the_order_fees_were_verified(env, monkeypatch):
     assert order_of(env, b["id"]) == 1 and order_of(env, a["id"]) == 2 and order_of(env, c["id"]) is None
 
 
-def test_default_attendance_rule_is_every_counted_meeting(env):
-    assert settings.LEADER_STAGE_MIN_ATTENDANCE_PERCENT == 100
+def test_attendance_is_reported_but_never_gates_the_stage(env):
     a, ha = leader_headers(env, 1)
-    seed(env, a["id"], 2, tree_level=1, placement_side="LEFT")
     for i, st in enumerate(("PRESENT", "PRESENT", "PRESENT", "ABSENT")):
         add_session(env, [], status="COMPLETED", marks={a["id"]: st}, days_ago=4 - i, title=f"w{i}")
     ev = ok(env["client"].get("/api/v1/leader/ops/stage", headers=ha))
-    att = next(c for c in ev["checks"] if c["code"] == "ATTENDANCE")
-    assert ev["attendance"]["percent"] == 75 and att["ok"] is False and ev["eligible"] is False
+    assert ev["attendance"]["percent"] == 75
+    assert all(c["code"] != "ATTENDANCE" for c in ev["checks"]) and ev["eligible"] is True
 
 
 def test_announcements_reach_only_their_audience_and_can_be_withdrawn(env):

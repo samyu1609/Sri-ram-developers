@@ -142,34 +142,24 @@ def test_admin_team_view_is_admin_only(env):
 
 
 # ================================================================== 4C: stage rule
-def test_stage_blocked_until_level_filled_then_promotes_one_step(env):
+def test_stage_is_an_admin_decision_without_tree_fill_gate(env):
     a, ha = leader_headers(env, 1)
     ev = ok(env["client"].get(f"{LEADER_OPS}/stage", headers=ha))
-    assert ev["stage"] == 1 and ev["eligible"] is False
-    assert [c["code"] for c in ev["checks"] if not c["ok"]] == ["LEVEL_FILLED"]
-    r = env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={}, headers=env["admin"])
-    assert r.status_code == 409 and "STAGE_NOT_ELIGIBLE" in r.text and "Level 1" in r.text
-    seed(env, a["id"], 2, tree_level=1, placement_side="LEFT")
-    ev = ok(env["client"].get(f"{LEADER_OPS}/stage", headers=ha))
-    assert ev["eligible"] is True, ev["checks"]
-    p = ok(env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={"note": "Level 1 complete"}, headers=env["admin"]))
+    assert ev["stage"] == 1 and ev["eligible"] is True
+    assert all(c["code"] != "LEVEL_FILLED" for c in ev["checks"])
+    assert ev["levels"][0] == {"level": 1, "filled": 0, "slots": 2}          # tree fill is still shown
+    p = ok(env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={"note": "Confirmed"}, headers=env["admin"]))
     assert p["stage"] == 2 and p["history"][0]["to_stage"] == 2 and p["history"][0]["from_stage"] == 1
-    # stage 2 now needs level 2 (4 slots): not eligible again, and a second promote is refused
-    assert ok(env["client"].get(f"{LEADER_OPS}/stage", headers=ha))["eligible"] is False
-    assert env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={}, headers=env["admin"]).status_code == 409
     assert "LEADER_STAGE_PROMOTED" in audit_actions(env)
 
 
-def test_stage_attendance_rule_uses_recent_meetings_and_excused_does_not_count_against(env):
+def test_stage_attendance_is_informational_and_excused_does_not_count_against(env):
     a, ha = leader_headers(env, 1)
-    seed(env, a["id"], 2, tree_level=1, placement_side="LEFT")
     add_session(env, [], status="COMPLETED", marks={a["id"]: "ABSENT"}, days_ago=3, title="m1")
     add_session(env, [], status="COMPLETED", marks={a["id"]: "ABSENT"}, days_ago=2, title="m2")
     add_session(env, [], status="COMPLETED", marks={a["id"]: "PRESENT"}, days_ago=1, title="m3")
     ev = ok(env["client"].get(f"{LEADER_OPS}/stage", headers=ha))
-    att = next(c for c in ev["checks"] if c["code"] == "ATTENDANCE")
-    assert att["ok"] is False and ev["attendance"]["percent"] == 33
-    # an excused one changes nothing about the ratio of counted meetings
+    assert ev["attendance"]["percent"] == 33 and ev["eligible"] is True
     add_session(env, [], status="COMPLETED", marks={a["id"]: "EXCUSED"}, days_ago=0, title="m4")
     assert ok(env["client"].get(f"{LEADER_OPS}/stage", headers=ha))["attendance"]["excused"] == 1
 
@@ -205,7 +195,7 @@ def switch_on(env, monkeypatch):
 
 
 def test_engine_needs_flag_and_signoff(env, monkeypatch):
-    assert settings.COMMISSION_ENGINE_ENABLED is True            # switch is on by default now
+    assert settings.COMMISSION_ENGINE_ENABLED is False           # off by default (master spec financial-safety rule)
     monkeypatch.setattr(settings, "COMMISSION_ENGINE_ENABLED", False)
     t = booked_member(env)
     st = ok(env["client"].get(f"{OPS}/commission/engine", headers=env["admin"]))
@@ -277,17 +267,14 @@ def test_commission_needs_ten_percent_paid_and_an_approved_member(env, monkeypat
     assert r.status_code == 409 and "not an approved Member" in r.text
 
 
-def test_missed_meeting_holds_approval_until_a_later_present_mark(env, monkeypatch):
+def test_missed_meeting_never_holds_commission_approval(env, monkeypatch):
     t = booked_member(env)
     switch_on(env, monkeypatch)
     cid = ok(env["client"].post(f"{OPS}/commissions/calculate", json={"booking_id": t["booking"]}, headers=env["admin"]), 201)["id"]
     add_session(env, [], status="COMPLETED", marks={t["a"]["id"]: "ABSENT"}, days_ago=2, title="missed")
-    r = env["client"].post(f"{OPS}/commissions/{cid}/decision", json={"decision": "APPROVE"}, headers=env["admin2"])
-    assert r.status_code == 409 and "COMMISSION_MEETING_HOLD" in r.text
-    mine = ok(env["client"].get(f"{LEADER_OPS}/commissions", headers=t["ha"]))
-    assert mine["meeting_hold"]["title"] == "missed"
-    add_session(env, [], status="COMPLETED", marks={t["a"]["id"]: "PRESENT"}, days_ago=1, title="attended")
     assert ok(env["client"].post(f"{OPS}/commissions/{cid}/decision", json={"decision": "APPROVE"}, headers=env["admin2"]))["status"] == "APPROVED"
+    mine = ok(env["client"].get(f"{LEADER_OPS}/commissions", headers=t["ha"]))
+    assert "meeting_hold" not in mine
 
 
 def test_revoking_signoff_stops_approvals_and_reject_needs_reason(env, monkeypatch):

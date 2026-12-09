@@ -92,7 +92,7 @@ def send_member_welcome(*, to_email: str, full_name: str, login_id: str) -> str:
         f"Hello {full_name},\n\nYour Sri Ram City Member account has been approved.\n\n"
         f"Your Member ID: {login_id}\n\n"
         "Sign in at the Member portal with this Member ID and the password you chose during registration.\n\n"
-        "Nobody at Sri Ram City will ever ask you for your password or an OTP.\n"
+        "Nobody at Sri Ram City will ever ask you for your password or a verification code.\n"
     )
     subject = "Your Sri Ram City Member ID"
     if settings.LEADER_QA_OUTBOX_DIR:

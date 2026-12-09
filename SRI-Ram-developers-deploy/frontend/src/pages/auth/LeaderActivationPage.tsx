@@ -238,7 +238,7 @@ export const LeaderActivationPage: React.FC = () => {
                     {ADDRESS_FIELDS.map(([k, label]) => (
                       <label key={k} className="block text-xs font-bold text-emerald-950">{label}
                         <input
-                          className={input} value={addr[k]} maxLength={k === 'postal_code' ? 6 : 255}
+                          className={input} value={addr[k] ?? ''} maxLength={k === 'postal_code' ? 6 : 255}
                           inputMode={k === 'postal_code' ? 'numeric' : undefined}
                           onChange={(e) => setAddr((a) => ({ ...a, [k]: k === 'postal_code' ? e.target.value.replace(/\D/g, '') : e.target.value }))}
                         />

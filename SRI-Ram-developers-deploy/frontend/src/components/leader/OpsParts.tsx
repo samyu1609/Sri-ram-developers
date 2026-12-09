@@ -23,8 +23,7 @@ export const StageCard: React.FC<{ s: StageOverview; action?: React.ReactNode }>
             </li>
           ))}
           <li className="pt-1 text-[11px] text-slate-500">
-            {pt('portal.ops.stage.rule', 'Rule: level filled {a}%, attendance {b}% over the last {c} meetings. The office confirms every promotion.',
-              { a: s.rule.level_fill_percent, b: s.rule.min_attendance_percent, c: s.rule.attendance_window })}
+            {pt('portal.ops.stage.rule2', 'Team size and meeting attendance are shown for information only. The office confirms every promotion.')}
           </li>
         </ul>
         <LevelStack levels={s.levels} levelLabel={(n) => pt('portal.ops.level', 'Level {n}', { n })} />
@@ -98,7 +97,7 @@ export const GrowthSnapshot: React.FC<{ stage?: StageOverview; comm?: LeaderComm
       <Panel title={pt('portal.ops.snap.att', 'Meeting attendance')} hint={att ? pt('portal.ops.snap.attHint', 'Last {n} completed meetings', { n: att.considered }) : undefined}>
         {att ? (
           <div className="flex items-center gap-5">
-            <Ring value={att.percent ?? 0} max={100} size={110} label={att.percent === null ? '-' : `${Math.round(att.percent)}%`} strokeClass={(att.percent ?? 0) >= (stage?.rule.min_attendance_percent ?? 75) ? 'stroke-emerald-600' : 'stroke-rose-500'} trackClass="stroke-slate-200" textClass="text-slate-900" />
+            <Ring value={att.percent ?? 0} max={100} size={110} label={att.percent === null ? '-' : `${Math.round(att.percent)}%`} strokeClass="stroke-emerald-600" trackClass="stroke-slate-200" textClass="text-slate-900" />
             <ul className="text-xs text-slate-600">
               <li>{pt('portal.ops.snap.present', 'Present')}: <b>{att.present}</b></li>
               <li>{pt('portal.ops.snap.absent', 'Absent')}: <b>{att.absent}</b></li>
@@ -120,7 +119,6 @@ export const GrowthSnapshot: React.FC<{ stage?: StageOverview; comm?: LeaderComm
             </>
           )}
           {land && <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-xs"><span className="text-slate-600">{pt('portal.ops.land.total', 'Verified total')}</span><b>{money(land.verified_total)}</b></div>}
-          {comm?.meeting_hold && <p className="rounded-lg bg-amber-50 px-2 py-1 text-[11px] text-amber-900">{pt('portal.ops.comm.hold', 'On hold after missed meeting "{t}". Attend the next one.', { t: comm.meeting_hold.title })}</p>}
         </div>
       </Panel>
     </div>

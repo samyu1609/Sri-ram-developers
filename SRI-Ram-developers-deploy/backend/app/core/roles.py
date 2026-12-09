@@ -114,8 +114,8 @@ ROLE_PERMISSIONS: Dict[str, Set[str]] = {
     DIRECTOR: {
         "projects:read", "plots:read", "bookings:read", "milestones:read",
         "payments:read", "partners:read", "brokerage:read", "buyers:read",
-        "documents:read", "soil:read", "estate:read", "enquiries:manage",
-        "visits:manage", "audit:read",
+        "documents:read", "soil:read", "estate:read", "enquiries:read",
+        "visits:read", "audit:read",
     },
     ACCOUNTS: {
         "projects:read", "plots:read",

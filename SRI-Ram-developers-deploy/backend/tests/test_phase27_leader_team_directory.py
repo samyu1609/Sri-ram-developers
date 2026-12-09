@@ -154,7 +154,7 @@ def test_receipt_of_another_leaders_member_is_404_same_as_unknown(env):
     foreign = env["client"].get(f"{TEAM}/payments/{pid}/receipt.pdf", headers=t["hb"])
     unknown = env["client"].get(f"{TEAM}/payments/{uuid.uuid4()}/receipt.pdf", headers=t["hb"])
     assert foreign.status_code == 404 and unknown.status_code == 404
-    assert foreign.json()["message"] == unknown.json()["message"]
+    assert foreign.json()["error"]["message"] == unknown.json()["error"]["message"]
 
 
 def test_receipt_refused_for_unissued_payment_and_when_money_is_hidden(env, monkeypatch):

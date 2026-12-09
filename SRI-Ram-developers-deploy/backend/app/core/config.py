@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     LEADER_QA_OUTBOX_DIR: str = ""
 
     # Phase 19 - Member onboarding, OTP and sensitive-data protection
+    LEADER_MAX_COUNT: int = 32                    # hard limit on Leader accounts (excluding REJECTED)
     MEMBER_MAX_PER_LEADER: int = 128               # directly assigned customer/member records per Leader
     # Phase 25 part 3: a Leader may see payment amounts / receipt numbers of OWN members in the team drill-down.
     # Set to false to hide every money figure from the Leader team views (the office can still see them).
@@ -72,13 +73,11 @@ class Settings(BaseSettings):
     # Phase 25 part 4C - meeting reminders and Leader stage progression.
     MEETING_REMINDER_HOURS: str = "24,1"           # reminders go out this many hours before a session starts
     LEADER_MAX_STAGE: int = 7                      # stage 1..7; stage n+1 needs tree level n filled
-    LEADER_STAGE_LEVEL_FILL_PERCENT: int = 100     # share of level n's 2**n slots that must be filled
-    LEADER_STAGE_MIN_ATTENDANCE_PERCENT: int = 100 # of the last N completed meetings (EXCUSED does not count against)
-    LEADER_STAGE_ATTENDANCE_WINDOW: int = 8
+    LEADER_STAGE_ATTENDANCE_WINDOW: int = 8          # attendance report window only; never gates stage or money
     # Phase 25 part 5 - sales commission on real plot sales (single level, never on joining fees or recruiting).
     # Switch is ON (business confirmed legal is handled). Nothing is calculated until a SUPER_ADMIN records the
     # written legal sign-off reference in Admin > Commission; revoking it stops the engine again.
-    COMMISSION_ENGINE_ENABLED: bool = True
+    COMMISSION_ENGINE_ENABLED: bool = False   # recruitment-linked payouts stay off unless the business and counsel approve
     LEADER_COMMISSION_RATE_PERCENT: Decimal = Decimal("2")   # of the agreed plot price, 0 < rate <= 5
     LEADER_COMMISSION_TDS_PERCENT: Decimal = Decimal("5")    # Section 194H, tracked per record
     PORTFOLIO_EXPORT_MAX_ROWS: int = 10000         # hard cap per CSV/Excel export (PDF is capped at 2000)

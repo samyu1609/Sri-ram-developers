@@ -17,7 +17,6 @@ from backend.app.core.config import settings
 from backend.app.models.financial import Payment
 from backend.app.models.leader_account import LeaderAccount
 from backend.app.models.meeting import MeetingAttendance, MeetingSession
-from backend.app.services.meeting_service import latest_commission_meeting_hold
 from backend.app.models.system import AuditLog, Notification
 from phase18_support import PW, p18  # noqa: F401
 from test_phase20_portfolio import leader_headers, make_member, make_money, seed
@@ -182,11 +181,6 @@ def test_absence_never_touches_money_or_leader_status(env):
         env["client"].put(f"{MEET}/sessions/{sid}/attendance", headers=admin_h(env),
                           json={"entries": [{"leader_account_id": a["id"], "status": "ABSENT"}]})
     assert in_db(env, lambda S: S.get(LeaderAccount, uuid.UUID(a["id"])).status) == "ACTIVE"
-    hold = in_db(env, lambda S: latest_commission_meeting_hold(S, uuid.UUID(a["id"])))
-    assert hold and hold["meeting_id"] == m["id"]
-    env["client"].put(f"{MEET}/sessions/{sid}/attendance", headers=admin_h(env),
-                      json={"entries": [{"leader_account_id": a["id"], "status": "PRESENT"}]})
-    assert in_db(env, lambda S: latest_commission_meeting_hold(S, uuid.UUID(a["id"]))) is None
     src = (Path(__file__).parents[1] / "app" / "services" / "meeting_service.py").read_text()
     imports = "\n".join(l for l in src.splitlines() if l.startswith(("import ", "from ")))
     for banned in ("brokerage", "channel_partner", "financial", "portfolio", "land_allocation", "refund"):
