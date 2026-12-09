@@ -5,9 +5,9 @@ import { useLanguage } from '@/context/LanguageContext';
 import { BRAND_NAMES } from '@/components/common/BrandName';
 import { CrestMark, LionMark } from '@/components/common/BrandLogos';
 
-type Props = { onReplay3DIntro?: () => void; onBookSiteVisit?: () => void };
+type Props = { onReplayIntro?: () => void; onBookSiteVisit?: () => void };
 
-export const HeroSection: React.FC<Props> = ({ onReplay3DIntro, onBookSiteVisit }) => {
+export const HeroSection: React.FC<Props> = ({ onReplayIntro, onBookSiteVisit }) => {
   const { language } = useLanguage();
   const brand = BRAND_NAMES[language] || BRAND_NAMES.en;
   const copy = language === 'ta'
@@ -26,19 +26,19 @@ export const HeroSection: React.FC<Props> = ({ onReplay3DIntro, onBookSiteVisit 
         <div className="flex items-center gap-3 sm:gap-5">
           <CrestMark size="hero" className="h-14 w-auto sm:h-20" />
           <div className="min-w-0">
-            <h1 id="home-hero-title" aria-label={`${brand.main} ${brand.sub}`} className="font-serif font-black" style={{ fontSize: language === 'en' ? 'clamp(2.35rem, 5.2vw, 4rem)' : 'clamp(2rem, 4.8vw, 3.4rem)', lineHeight: 1.02, letterSpacing: '-.035em', color: '#55e2c0', textShadow: '0 2px 12px rgba(0,0,0,.28)' }}>{brand.main}</h1>
+            <h1 id="home-hero-title" aria-label={`${brand.main} ${brand.sub}`} className="bg-gradient-to-b from-aurum-100 via-aurum-300 to-aurum-500 bg-clip-text font-serif font-black text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]" style={{ fontSize: language === 'en' ? 'clamp(2.35rem, 5.2vw, 4rem)' : 'clamp(2rem, 4.8vw, 3.4rem)', lineHeight: 1.08, letterSpacing: '-.035em' }}>{brand.main}</h1>
             <p className="mt-1 text-xs font-extrabold uppercase tracking-[.18em] text-white drop-shadow-sm sm:text-base sm:tracking-[.24em]">{brand.sub}</p>
           </div>
           <LionMark size="hero" className="hidden h-14 w-auto sm:block sm:h-20" />
         </div>
-        <p className={`mt-5 font-bold leading-snug text-emerald-300 drop-shadow-sm ${language === 'en' ? 'font-tamil text-lg sm:text-2xl' : 'text-lg sm:text-2xl'}`}>{language === 'en' ? 'ஸ்ரீ ராம் சிட்டி ஹோம் டெவலப்பர்ஸ்' : copy.tagline}</p>
+        <p className={`mt-5 font-bold leading-snug text-aurum-200 drop-shadow-sm ${language === 'en' ? 'font-tamil text-lg sm:text-2xl' : 'text-lg sm:text-2xl'}`}>{language === 'en' ? 'ஸ்ரீ ராம் சிட்டி ஹோம் டெவலப்பர்ஸ்' : copy.tagline}</p>
         <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-white drop-shadow-md sm:text-lg sm:leading-8">{copy.body}</p>
         <p className="mt-2 text-[11px] text-white/85 drop-shadow-sm">Architectural image shown for illustration.</p>
         <div className="mt-7 flex flex-col gap-3 pr-14 sm:flex-row sm:pr-0">
           <Link to="/properties" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">{copy.explore}<ArrowRight className="h-4 w-4" /></Link>
           <button type="button" onClick={onBookSiteVisit} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/55 bg-[#092622]/35 px-6 py-3 text-sm font-bold text-white shadow-sm backdrop-blur-sm transition hover:bg-[#092622]/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">{copy.visit}</button>
         </div>
-        <button type="button" onClick={onReplay3DIntro} className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-emerald-100 drop-shadow-sm transition hover:text-white"><Play className="h-3.5 w-3.5" />{copy.intro}</button>
+        <button type="button" onClick={onReplayIntro} className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-emerald-100 drop-shadow-sm transition hover:text-white"><Play className="h-3.5 w-3.5" />{copy.intro}</button>
       </div>
     </div>
     <div className="relative z-20 mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-6 pb-6 sm:px-10 lg:px-16">

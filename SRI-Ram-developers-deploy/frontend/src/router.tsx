@@ -17,6 +17,10 @@ import { SoilInfoPage } from '@/pages/public/SoilInfoPage';
 import { ConstructionGuidePage } from '@/pages/public/ConstructionGuidePage';
 import { LandBuyingGuidePage } from '@/pages/public/LandBuyingGuidePage';
 import { ApprovalsPage } from '@/pages/public/ApprovalsPage';
+import { FuturePlansPage } from '@/pages/public/FuturePlansPage';
+import { GalleryPage } from '@/pages/public/GalleryPage';
+import { FaqPage } from '@/pages/public/FaqPage';
+import { LegalPage } from '@/pages/public/LegalPage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 import { UnauthorizedPage } from '@/pages/public/UnauthorizedPage';
 
@@ -137,6 +141,11 @@ export const router = createBrowserRouter([
       { path: 'construction-guide', element: withSuspenseAndBoundary(ConstructionGuidePage) },
       { path: 'land-buying-guide', element: withSuspenseAndBoundary(LandBuyingGuidePage) },
       { path: 'approvals', element: withSuspenseAndBoundary(ApprovalsPage) },
+      { path: 'future-plans', element: withSuspenseAndBoundary(FuturePlansPage) },
+      { path: 'gallery', element: withSuspenseAndBoundary(GalleryPage) },
+      { path: 'faq', element: withSuspenseAndBoundary(FaqPage) },
+      { path: 'privacy', element: <ErrorBoundary><LegalPage kind="privacy" /></ErrorBoundary> },
+      { path: 'terms', element: <ErrorBoundary><LegalPage kind="terms" /></ErrorBoundary> },
       // Legacy joining-fee and referral tiers are not approved for public use.
       { path: 'schemes', element: <Navigate to="/properties" replace /> },
       { path: 'unauthorized', element: withSuspenseAndBoundary(UnauthorizedPage) },
