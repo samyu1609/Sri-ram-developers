@@ -39,6 +39,9 @@ const ROWS: Row[] = [
   ['portal.module.reports', 'Reports', 'அறிக்கைகள்', 'रिपोर्ट'],
   ['portal.module.settings', 'Settings', 'அமைப்புகள்', 'सेटिंग्स'],
   ['portal.module.audit', 'Audit / Activity Logs', 'தணிக்கை / செயல்பாட்டுப் பதிவுகள்', 'ऑडिट / गतिविधि लॉग'],
+  ['portal.module.meetings', 'Leader Meetings', 'லீடர் கூட்டங்கள்', 'लीडर बैठकें'],
+  ['portal.module.myMeetings', 'My Meetings', 'என் கூட்டங்கள்', 'मेरी बैठकें'],
+  ['portal.module.cms', 'Content & Guides', 'உள்ளடக்கம் & வழிகாட்டிகள்', 'सामग्री और गाइड'],
   ['portal.module.profile', 'My Profile', 'என் சுயவிவரம்', 'मेरी प्रोफ़ाइल'],
   ['portal.module.myInvestment', 'My Investment', 'என் முதலீடு', 'मेरा निवेश'],
   ['portal.module.myTeam', 'My Team', 'என் குழு', 'मेरी टीम'],
@@ -68,6 +71,8 @@ const ROWS: Row[] = [
   ['portal.title.verification', 'KYC & Document Verification', 'KYC & ஆவண சரிபார்ப்பு', 'केवाईसी और दस्तावेज़ सत्यापन'],
   ['portal.title.reports', 'Reports & Analytics', 'அறிக்கைகள் & பகுப்பாய்வு', 'रिपोर्ट और विश्लेषण'],
   ['portal.title.settings', 'System Settings', 'கணினி அமைப்புகள்', 'सिस्टम सेटिंग्स'],
+  ['portal.title.meetings', 'Leader Meetings', 'லீடர் கூட்டங்கள்', 'लीडर बैठकें'],
+  ['portal.title.cms', 'Content & Guides', 'உள்ளடக்கம் & வழிகாட்டிகள்', 'सामग्री और गाइड'],
   ['portal.title.audit', 'Audit & Activity Logs', 'தணிக்கை & செயல்பாட்டுப் பதிவுகள்', 'ऑडिट और गतिविधि लॉग'],
   ['portal.title.profile', 'My Profile', 'என் சுயவிவரம்', 'मेरी प्रोफ़ाइल'],
 
@@ -99,6 +104,16 @@ const ROWS: Row[] = [
 // Full phrasebook for every portal `pt()` key. These entries cover module data views as well as
 // the shared shell, so Tamil/Hindi never silently fall back to English on a portal route.
 const PORTAL_TRANSLATIONS: Array<[string, string, string]> = [
+  ['portal.act.cta.review', 'பார்வையிடு', 'समीक्षा करें'],
+  ['portal.act.pending', '{n} உறுப்பினர் பதிவு(கள்) பரிசீலனைக்காகக் காத்திருக்கின்றன.', '{n} सदस्य पंजीकरण समीक्षा की प्रतीक्षा में हैं।'],
+  ['portal.act.cta.team', 'என் குழுவைத் திற', 'मेरी टीम खोलें'],
+  ['portal.act.overdue', '{n} உறுப்பினர்(கள்) கட்டணம் நிலுவையில் உள்ளது ({a} நிலுவை). செலுத்தக் கேட்டுக்கொள்ளுங்கள்.', '{n} सदस्यों का भुगतान बकाया है ({a} लंबित)। उनसे भुगतान करने को कहें।'],
+  ['portal.act.cta.invite', 'அழைப்பைப் பகிர்', 'आमंत्रण साझा करें'],
+  ['portal.act.slots', 'உங்களிடம் {n} காலியான முதல் நிலை இடம்(கள்) உள்ளன. அவற்றை நிரப்ப உங்கள் குறிப்பு ID-ஐப் பகிருங்கள்.', 'आपके पास पहले स्तर के {n} खाली स्थान हैं। उन्हें भरने के लिए अपनी रेफ़रेंस ID साझा करें।'],
+  ['portal.act.cta.stage', 'நிலையைப் பார்', 'स्टेज देखें'],
+  ['portal.act.stage', 'உங்கள் அடுத்த நிலைக்கு: {t}', 'आपके अगले स्टेज के लिए: {t}'],
+  ['portal.est.na', 'கமிஷன் விகிதம் தற்போது கிடைக்கவில்லை.', 'कमीशन दर अभी उपलब्ध नहीं है।'],
+  ['portal.est.gross', 'மொத்தம்', 'सकल'],
   ['portal.common.selected', 'தேர்வு செய்யப்பட்டது', 'चुना गया'],
   ['portal.common.clearSelection', 'தேர்வை நீக்கு', 'चयन हटाएँ'],
   ['portal.common.deleteSelected', 'தேர்ந்தெடுத்தவற்றை நீக்கு', 'चुने गए हटाएँ'],

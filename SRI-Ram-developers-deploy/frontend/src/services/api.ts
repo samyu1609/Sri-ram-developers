@@ -1049,6 +1049,8 @@ export const meetingsApi = {
     (await api.get<ApiResponse<Record<string, any>[]>>('/admin/meetings/followups', { params })).data,
   updateFollowup: async (attendanceId: string, followup_status: 'OPEN' | 'CONTACTED' | 'CLOSED', note?: string) =>
     (await api.patch<ApiResponse<Record<string, any>>>(`/admin/meetings/attendance/${attendanceId}/followup`, { followup_status, note })).data,
+  saveMinutes: async (sessionId: string, minutes: string) =>
+    (await api.put<ApiResponse<Record<string, any>>>(`/admin/meetings/sessions/${sessionId}/minutes`, { minutes })).data,
   mine: async () => (await api.get<ApiResponse<Record<string, any>>>('/leader/meetings')).data,
 };
 

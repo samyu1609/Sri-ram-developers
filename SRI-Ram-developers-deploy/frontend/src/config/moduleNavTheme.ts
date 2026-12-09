@@ -57,6 +57,8 @@ export const MODULE_NAV_THEME: Record<ModuleId, NavTheme> = {
   reports: T.indigo,
   settings: T.slate,
   audit: T.rose,
+  meetings: T.violet,
+  cms: T.teal,
   profile: T.emerald,
 };
 

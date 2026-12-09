@@ -20,6 +20,8 @@ import {
   UserRound,
   FileText,
   Banknote,
+  CalendarDays,
+  Newspaper,
 } from 'lucide-react';
 import type { KpiAccent } from '@/components/portal/KpiGrid';
 
@@ -74,6 +76,8 @@ export type ModuleId =
   | 'reports'
   | 'settings'
   | 'audit'
+  | 'meetings'
+  | 'cms'
   | 'profile';
 
 /** Per-role route. Label/title override the module default (e.g. "My Investment"). */
@@ -314,6 +318,25 @@ export const MODULES: Record<ModuleId, PortalModule> = {
     group: 'compliance',
     routes: { ADMIN: { path: '/admin/audit' } },
   }),
+  meetings: m('meetings', {
+    label: 'Leader Meetings',
+    title: 'Leader Meetings',
+    icon: CalendarDays,
+    accent: 'violet',
+    group: 'people',
+    routes: {
+      ADMIN: { path: '/admin/meetings' },
+      LEADER: { path: '/leader/meetings', labelKey: 'portal.module.myMeetings', label: 'My Meetings' },
+    },
+  }),
+  cms: m('cms', {
+    label: 'Content & Guides',
+    title: 'Content & Guides',
+    icon: Newspaper,
+    accent: 'teal',
+    group: 'system',
+    routes: { ADMIN: { path: '/admin/cms' } },
+  }),
   profile: m('profile', {
     label: 'My Profile',
     title: 'My Profile',
@@ -332,11 +355,11 @@ export const MODULES: Record<ModuleId, PortalModule> = {
 export const ROLE_MENU: Record<PortalRole, ModuleId[]> = {
   ADMIN: [
     'dashboard', 'users', 'leaders', 'memberOnboarding', 'portfolio', 'customers', 'team',
-    'land', 'payments', 'accountsDesk', 'verification', 'reports', 'settings', 'audit',
+    'meetings', 'land', 'payments', 'accountsDesk', 'verification', 'reports', 'cms', 'settings', 'audit',
   ],
   DIRECTOR: ['dashboard', 'customers', 'land', 'reports'],
   ACCOUNTS: ['dashboard', 'payments', 'accountsDesk', 'reports'],
-  LEADER: ['dashboard', 'memberOnboarding', 'portfolio', 'team', 'land'],
+  LEADER: ['dashboard', 'memberOnboarding', 'portfolio', 'team', 'meetings', 'land'],
   STAFF: ['dashboard', 'customers', 'payments', 'verification', 'land'],
   CUSTOMER: ['dashboard', 'profile', 'myLeader', 'myDownline', 'myRecords', 'team', 'land', 'payments'],
   MEMBER: ['dashboard', 'profile', 'myLeader', 'myDownline', 'myRecords', 'team', 'land', 'payments'],
