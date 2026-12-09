@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { INTRO_REPLAY_EVENT, INTRO_SEEN_KEY } from '@/components/brand/BrandIntro';
 
 export const MainLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -16,11 +17,11 @@ export const MainLayout: React.FC = () => {
   const { language, t } = useLanguage();
 
   const handleReplayIntro = () => {
-    sessionStorage.removeItem('sriram_solar_intro_viewed');
+    sessionStorage.removeItem(INTRO_SEEN_KEY);
     if (location.pathname !== '/') {
       navigate('/');
     } else {
-      window.dispatchEvent(new CustomEvent('sriram:replay-3d-intro'));
+      window.dispatchEvent(new CustomEvent(INTRO_REPLAY_EVENT));
     }
   };
 
@@ -28,7 +29,8 @@ export const MainLayout: React.FC = () => {
   const navItems: Array<{ to: string; label: string; type: 'link' | 'anchor'; badge?: string }> = [
     { to: '/', label: t('nav.home'), type: 'link' as const },
     { to: '/properties', label: t('nav.properties'), type: 'link' as const },
-    { to: '/soil-info', label: t('nav.soil_info'), type: 'link' as const },
+    { to: '/future-plans', label: t('nav.future_plans'), type: 'link' as const },
+    { to: '/gallery', label: t('nav.gallery'), type: 'link' as const },
     { to: '/approvals', label: t('nav.approvals'), type: 'link' as const },
     { to: '/about', label: t('nav.about'), type: 'link' as const },
     { to: '/contact', label: t('nav.contact'), type: 'link' as const },
@@ -303,8 +305,23 @@ export const MainLayout: React.FC = () => {
                     </Link>
                   </li>
                   <li>
+                    <Link to="/future-plans" className="inline-flex items-center gap-1.5 hover:text-[#6ee7b7] transition-colors">
+                      <ChevronRight className="w-3.5 h-3.5 text-[#34d399]" /> {t('nav.future_plans')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/gallery" className="inline-flex items-center gap-1.5 hover:text-[#6ee7b7] transition-colors">
+                      <ChevronRight className="w-3.5 h-3.5 text-[#34d399]" /> {t('nav.gallery')}
+                    </Link>
+                  </li>
+                  <li>
                     <Link to="/approvals" className="inline-flex items-center gap-1.5 hover:text-[#6ee7b7] transition-colors">
                       <ChevronRight className="w-3.5 h-3.5 text-[#34d399]" /> {t('nav.approvals')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/faq" className="inline-flex items-center gap-1.5 hover:text-[#6ee7b7] transition-colors">
+                      <ChevronRight className="w-3.5 h-3.5 text-[#34d399]" /> {t('nav.faq')}
                     </Link>
                   </li>
                   <li>
@@ -380,9 +397,14 @@ export const MainLayout: React.FC = () => {
               <p className="text-center md:text-left max-w-3xl leading-relaxed font-normal text-emerald-200/65">
                 {t('compliance.disclaimer')}
               </p>
-              <div className="text-center md:text-right shrink-0">
-                © {new Date().getFullYear()} Sri Ram City Home Developers{' '}
-                {language === 'ta' ? 'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.' : (language === 'hi' ? 'सर्वाधिकार सुरक्षित।' : 'All rights reserved.')}
+              <div className="text-center md:text-right shrink-0 space-y-1.5">
+                <div className="flex justify-center md:justify-end gap-4 text-emerald-100/80">
+                  <Link to="/privacy" className="hover:text-aurum-200 transition-colors">{t('nav.privacy')}</Link>
+                  <Link to="/terms" className="hover:text-aurum-200 transition-colors">{t('nav.terms')}</Link>
+                  <Link to="/privacy#grievance" className="hover:text-aurum-200 transition-colors">{language === 'ta' ? 'புகார்கள்' : language === 'hi' ? 'शिकायत' : 'Grievances'}</Link>
+                </div>
+                <div>© {new Date().getFullYear()} Sri Ram City Home Developers{' '}
+                {language === 'ta' ? 'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.' : (language === 'hi' ? 'सर्वाधिकार सुरक्षित।' : 'All rights reserved.')}</div>
               </div>
             </div>
           </div>

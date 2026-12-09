@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { enquiryApi, landApi, siteVisitsApi } from '@/services/api';
 import { ShowcasePlot } from '@/data/homeContent';
-import { PlanetIntro } from '@/components/3d/PlanetIntro';
+import { BrandIntro, INTRO_REPLAY_EVENT, INTRO_SEEN_KEY, introAlreadySeen } from '@/components/brand/BrandIntro';
 import { useLanguage } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import { HeroSection } from '@/components/home/HeroSection';
@@ -18,15 +18,13 @@ import { PlotEmiCalculator } from '@/components/home/PlotEmiCalculator';
 import { EngineeringKnowledgeHub } from '@/components/home/EngineeringKnowledgeHub';
 import {
   CompactFaqSection,
-  LeadershipTeamSection,
   MidPageCtaBanner,
 } from '@/components/home/SocialProofAndTeamSection';
 import {
   AboutHeritageSection,
-  ServicesAndTurnkeySection,
   VisionMissionSection,
 } from '@/components/home/EditorialSections';
-import { EightSectorsSection } from '@/components/home/SixStepSchemesSection';
+import { FuturePlansTeaser } from '@/components/home/FuturePlansTeaser';
 import { WelcomeMessageSection } from '@/components/home/WelcomeMessageSection';
 import { CompanyWelcomeLetterSection } from '@/components/home/CompanyWelcomeLetter';
 import { getAccessToken } from '../../services/session';
@@ -37,19 +35,15 @@ export const HomePage: React.FC = () => {
   const isTa = language === 'ta';
   const [selectedEmiPlot, setSelectedEmiPlot] = useState<ShowcasePlot | null>(null);
 
-  const [show3DIntro, setShow3DIntro] = useState<boolean>(() => {
-    return sessionStorage.getItem('sriram_solar_intro_viewed') !== 'true';
-  });
-  const [forcePlayIntro, setForcePlayIntro] = useState(false);
+  const [showIntro, setShowIntro] = useState<boolean>(() => !introAlreadySeen());
+  const replayIntro = () => {
+    sessionStorage.removeItem(INTRO_SEEN_KEY);
+    setShowIntro(true);
+  };
 
   useEffect(() => {
-    const onReplayRequest = () => {
-      sessionStorage.removeItem('sriram_solar_intro_viewed');
-      setForcePlayIntro(true);
-      setShow3DIntro(true);
-    };
-    window.addEventListener('sriram:replay-3d-intro', onReplayRequest);
-    return () => window.removeEventListener('sriram:replay-3d-intro', onReplayRequest);
+    window.addEventListener(INTRO_REPLAY_EVENT, replayIntro);
+    return () => window.removeEventListener(INTRO_REPLAY_EVENT, replayIntro);
   }, []);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -286,24 +280,14 @@ export const HomePage: React.FC = () => {
   return (
     <div className="w-full overflow-x-clip">
       {/* 3D Solar System Introduction Fullscreen Experience */}
-      {show3DIntro && (
-        <PlanetIntro
-          forcePlay={forcePlayIntro}
-          onComplete={() => {
-            setForcePlayIntro(false);
-            setShow3DIntro(false);
-          }}
-        />
+      {showIntro && (
+        <BrandIntro onComplete={() => setShowIntro(false)} />
       )}
 
       {/* 1. Full-Bleed Architectural Hero (PDF Page 1-3 + Luxury Aesthetics) */}
       <HeroSection
         onBookSiteVisit={() => handleOpenVisitForPlot()}
-        onReplay3DIntro={() => {
-          sessionStorage.removeItem('sriram_solar_intro_viewed');
-          setForcePlayIntro(true);
-          setShow3DIntro(true);
-        }}
+        onReplayIntro={replayIntro}
       />
 
       {/* Company introduction and verified company overview */}
@@ -358,17 +342,11 @@ export const HomePage: React.FC = () => {
       {/* 5. Interactive 6 Primary Step Progression Tables (PDF Pages 4-9) */}
       {/* Legacy programme section intentionally omitted from the public homepage. */}
 
-      {/* 6. The 8 Business Verticals Grid (PDF Page 3 & Page 11) */}
-      <EightSectorsSection />
-
-      {/* Architecture and construction services */}
-      <ServicesAndTurnkeySection />
+      {/* Business areas and future plans from the company profile */}
+      <FuturePlansTeaser />
 
       {/* Geotechnical, legal & civil engineering knowledge hub */}
       <EngineeringKnowledgeHub />
-
-      {/* Headquarters, functional wings and advisory desks */}
-      <LeadershipTeamSection />
 
       {/* Mid-page call to action */}
       <MidPageCtaBanner />

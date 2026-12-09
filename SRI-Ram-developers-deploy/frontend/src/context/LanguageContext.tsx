@@ -36,7 +36,12 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.contact': 'Contact Us',
     'nav.login': 'Member Login',
     'nav.book_visit': 'Book Visit',
-    'nav.replay_intro': 'Replay 3D Intro',
+    'nav.replay_intro': 'Replay Intro',
+    'nav.future_plans': 'Future Plans',
+    'nav.gallery': 'Gallery',
+    'nav.faq': 'FAQ',
+    'nav.privacy': 'Privacy',
+    'nav.terms': 'Terms',
 
     // Company Credentials
     'company.reg': '',
@@ -195,7 +200,12 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.contact': 'தொடர்புக்கு',
     'nav.login': 'உள்நுழைவு',
     'nav.book_visit': 'தளப்பார்வை',
-    'nav.replay_intro': '3D விண்வெளி உலா',
+    'nav.replay_intro': 'அறிமுகம்',
+    'nav.future_plans': 'எதிர்காலத் திட்டங்கள்',
+    'nav.gallery': 'படங்கள்',
+    'nav.faq': 'கேள்விகள்',
+    'nav.privacy': 'தனியுரிமை',
+    'nav.terms': 'விதிமுறைகள்',
 
     // Company Credentials
     'company.reg': '',
@@ -354,7 +364,12 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.contact': 'संपर्क करें',
     'nav.login': 'सदस्य लॉगिन',
     'nav.book_visit': 'साइट विज़िट बुक करें',
-    'nav.replay_intro': '3D इंट्रो फिर से देखें',
+    'nav.replay_intro': 'इंट्रो फिर से देखें',
+    'nav.future_plans': 'भविष्य की योजनाएँ',
+    'nav.gallery': 'गैलरी',
+    'nav.faq': 'प्रश्न',
+    'nav.privacy': 'गोपनीयता',
+    'nav.terms': 'शर्तें',
 
     // Company Credentials
     'company.reg': '',

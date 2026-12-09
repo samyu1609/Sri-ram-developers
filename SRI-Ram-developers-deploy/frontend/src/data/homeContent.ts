@@ -47,16 +47,6 @@ export interface BusinessSectorItem {
   tagHi?: string;
 }
 
-export interface TeamDeskMember {
-  id: string;
-  name: string;
-  role: string;
-  group: 'directors' | 'advisory';
-  bio: string;
-  tags: string[];
-  initial: string;
-}
-
 export const HERO_BG_IMAGE = '/images/hero-house.jpg';
 
 export const ABOUT_VILLA_IMAGE = '/images/about-masterplan-estate.jpg';
@@ -176,7 +166,6 @@ export const PDF_BUSINESS_SECTORS: BusinessSectorItem[] = [
   },
 ];
 
-export const getTeamMembers = (_language: Language): TeamDeskMember[] => [];
 
 export const getSoilOverview = (language: Language) =>
   language === 'hi' ? [
