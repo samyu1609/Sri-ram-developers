@@ -219,7 +219,6 @@ export const LeaderDashboardPage: React.FC<{ onNavigate?: (module: string) => vo
             overduePending={num(insights.data?.payment_due?.total_pending)}
             freeFirstLevelSlots={Math.max(num(direct.slots) - num(direct.filled), 0)}
             nextMeeting={upcoming[0] ? { title: upcoming[0].meeting_title, starts_at: upcoming[0].starts_at } : null}
-            meetingHoldTitle={myComm.data?.meeting_hold?.title ?? null}
             stageTodo={(myStage.data?.checks ?? []).filter((c) => !c.ok).map((c) => c.detail)}
           />
         </div>
@@ -339,7 +338,6 @@ export const LeaderDashboardPage: React.FC<{ onNavigate?: (module: string) => vo
                 : ''}
             </p>
             {myComm.data && !myComm.data.engine_enabled ? <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px] text-amber-900">{pt('portal.ops.comm.off', 'Commission is not active yet. Amounts appear here once the office starts it.')}</p> : null}
-            {myComm.data?.meeting_hold ? <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px] text-amber-900">{pt('portal.ops.comm.hold', 'On hold after missed meeting "{t}". Attend the next one.', { t: myComm.data.meeting_hold.title })}</p> : null}
           </div>
           <div className="rounded-xl border border-slate-200 p-4 sm:col-span-3">
             <p className="text-xs font-semibold text-slate-500">{pt('portal.dash.ldr2.land', 'My land investment (verified)')}</p>

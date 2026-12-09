@@ -47,21 +47,6 @@ def eligible_leader_ids(db: Session, meeting: Meeting) -> set:
     return {r[0] for r in db.query(LeaderAccount.id).filter(LeaderAccount.id.in_(chosen), LeaderAccount.status == "ACTIVE").all()}
 
 
-def latest_commission_meeting_hold(db: Session, leader_account_id) -> Optional[dict]:
-    """An explicit latest ABSENT mark blocks brokerage approval/payment until a later PRESENT/EXCUSED mark."""
-    row = (db.query(MeetingAttendance, MeetingSession, Meeting)
-           .join(MeetingSession, MeetingSession.id == MeetingAttendance.session_id)
-           .join(Meeting, Meeting.id == MeetingSession.meeting_id)
-           .filter(MeetingAttendance.leader_account_id == leader_account_id,
-                   Meeting.status == "ACTIVE", MeetingSession.status == "COMPLETED")
-           .order_by(MeetingSession.starts_at.desc(), MeetingAttendance.created_at.desc()).first())
-    if not row or row[0].status != "ABSENT":
-        return None
-    attendance, session, meeting = row
-    return {"meeting_id": str(meeting.id), "title": meeting.title,
-            "starts_at": _iso(session.starts_at), "attendance_id": str(attendance.id)}
-
-
 # ------------------------------------------------------------------ create / cancel
 def create_meeting(db: Session, *, actor, title: str, agenda: Optional[str], location: Optional[str], first_starts_at: datetime,
                    duration_minutes: int, recurrence: str, repeat_until: Optional[datetime], audience: str,

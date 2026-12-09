@@ -141,9 +141,17 @@ def _dupe_check(db: Session, *, email=None, mobile=None, pan=None, exclude: Opti
 
 
 # ------------------------------------------------------------------ create
+def _enforce_leader_limit(db: Session) -> None:
+    count = db.query(LeaderAccount).filter(LeaderAccount.status != "REJECTED").count()
+    if count >= settings.LEADER_MAX_COUNT:
+        raise AppException(f"The Leader limit of {settings.LEADER_MAX_COUNT} has been reached. Reject an unused Leader "
+                           "before creating a new one.", 409, "LEADER_LIMIT_REACHED")
+
+
 def create_leader(db: Session, actor: User, data: LeaderCreate, *, ip: Optional[str] = None, now=None,
                   commit: bool = True) -> LeaderAccount:
     email = str(data.email).lower().strip()
+    _enforce_leader_limit(db)
     _dupe_check(db, email=email, mobile=data.mobile, pan=data.pan_number)
     role = _roles_ok(db)
     # Unique, unguessable and never shown: nobody can sign in with it, and it is replaced at activation.

@@ -17,9 +17,7 @@ from backend.app.core.exceptions import AppException, ConflictException, Forbidd
 from backend.app.core.roles import ADMIN_ROLES, BACKOFFICE_ROLES, FINANCE_ROLES, LEADER, RERA_AGENT
 from backend.app.models.auth import Role, User, UserProfile
 from backend.app.models.channel_partner import BrokerageRecord, ChannelPartner
-from backend.app.models.leader_account import LeaderAccount
 from backend.app.services import brokerage_rules
-from backend.app.services import meeting_service
 from backend.app.models.document_record import DocumentRecord
 from backend.app.models.financial import Payment
 from backend.app.models.land_allocation import PlotBooking
@@ -579,16 +577,6 @@ def update_brokerage_payout(
     record = db.query(BrokerageRecord).filter(BrokerageRecord.id == brokerage_id).with_for_update().first()
     if not record:
         raise NotFoundException("Brokerage record not found")
-
-    if body.status in {"APPROVED", "PAID"}:
-        partner = db.get(ChannelPartner, record.channel_partner_id)
-        leader = (db.query(LeaderAccount).filter(LeaderAccount.user_id == partner.user_id).first()
-                  if partner else None)
-        hold = meeting_service.latest_commission_meeting_hold(db, leader.id) if leader else None
-        if hold:
-            raise AppException("Commission approval and payout are on hold after a missed Leader meeting. "
-                               "Attend a later meeting or be marked excused by the Administrator.",
-                               status_code=409, error_code="COMMISSION_MEETING_HOLD", details=hold)
 
     if body.status == "PAID" and not (body.payout_reference or record.payout_reference):
         raise AppException("payout_reference is required when marking brokerage PAID", status_code=400)

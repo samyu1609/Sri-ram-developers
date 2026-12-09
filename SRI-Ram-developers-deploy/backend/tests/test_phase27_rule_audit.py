@@ -3,7 +3,7 @@
 Rules covered here (the rest already have their own files, listed in docs/rework/PHASE_27_PART4_5_DASHBOARDS_AND_RULE_AUDIT.md):
   R1  order-wise Leader number = order of FIRST verified Rs 50,000 fee, not order of creation; 32 Leaders -> 1..32, no gaps
   R2  only 2 direct slots; the 3rd+ member spills under the first two; only an Admin can open an extra slot
-  R3  stage n -> n+1 needs level n filled AND the attendance rule; the Admin promotes one step at a time
+  R3  stage n -> n+1 is an Admin decision, one step at a time; tree fill and attendance never gate it
   R4  128 members per Leader: the 128th is counted, nothing remains, and a second Leader's team is untouched
 
 Run:  pytest backend/tests/test_phase27_rule_audit.py
@@ -19,7 +19,7 @@ from backend.app.core.config import settings
 from backend.app.models.leader_account import LeaderAccount
 from backend.app.models.member_onboarding import MemberRegistration
 from backend.app.services.member_onboarding_service import leader_stats
-from phase18_support import p18  # noqa: F401
+from phase18_support import leader_payload, p18  # noqa: F401
 from test_phase20_portfolio import leader_headers, seed
 from test_phase25_leader_slots import approve, grant, pending, slots
 from test_phase25_part4c_part5 import add_session
@@ -75,7 +75,8 @@ def test_thirty_two_leaders_get_numbers_one_to_thirty_two_without_gaps_or_repeat
 
 
 # ------------------------------------------------------------------ R2 two direct slots + Admin unlock
-def test_binary_spillover_fills_level_two_before_level_three_and_only_admin_opens_slots(env):
+def test_binary_spillover_fills_level_two_before_level_three_and_only_admin_opens_slots(env, monkeypatch):
+    monkeypatch.setattr(settings, "LEADER_FEE_REQUIRED", False)
     d, ha = leader_headers(env, 1)
     placed = [approve(env, pending(env, d["id"])) for _ in range(6)]
     levels = sorted(p[2] for p in placed)
@@ -91,34 +92,36 @@ def test_binary_spillover_fills_level_two_before_level_three_and_only_admin_open
     assert nxt[0] is None and nxt[2] == 1 and nxt[3] == 3
 
 
-# ------------------------------------------------------------------ R3 stage rule: level filled AND attendance
-def test_stage_needs_level_filled_and_attendance_and_moves_one_step_at_a_time(env, monkeypatch):
+# ------------------------------------------------------------------ R3 stage rule: Admin decision, attendance/tree never gate it
+def test_stage_moves_one_step_at_a_time_and_attendance_or_tree_fill_never_block_it(env, monkeypatch):
+    monkeypatch.setattr(settings, "LEADER_FEE_REQUIRED", False)
     a, ha = leader_headers(env, 1)
-    seed(env, a["id"], 2, tree_level=1, placement_side="LEFT")
-    # level 1 full, but the last completed meeting was missed -> still blocked (attendance rule, not the tree)
     add_session(env, [], status="COMPLETED", marks={a["id"]: "ABSENT"}, days_ago=2, title="missed")
     ev = env["client"].get(f"{LEADER_OPS}/stage", headers=ha).json()["data"]
-    assert ev["eligible"] is False and [c["code"] for c in ev["checks"] if not c["ok"]] == ["ATTENDANCE"]
-    r = env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={}, headers=env["admin"])
-    assert r.status_code == 409 and "STAGE_NOT_ELIGIBLE" in r.text
-    # the window is the last N meetings: with a 1-meeting window a later PRESENT clears the block
-    monkeypatch.setattr(settings, "LEADER_STAGE_ATTENDANCE_WINDOW", 1)
-    add_session(env, [], status="COMPLETED", marks={a["id"]: "PRESENT"}, days_ago=1, title="attended")
+    codes = [c["code"] for c in ev["checks"]]
+    assert "ATTENDANCE" not in codes and "LEVEL_FILLED" not in codes
+    assert ev["eligible"] is True and ev["attendance"]["absent"] == 1          # attendance is still reported
     p = env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={"note": "ok"}, headers=env["admin"])
     assert p.status_code == 200, p.text
     assert p.json()["data"]["stage"] == 2
-    # stage 3 needs level 2 (4 slots): three of four is not enough, the fourth makes it eligible
-    seed(env, a["id"], 3, tree_level=2, placement_side="LEFT")
-    assert env["client"].get(f"{LEADER_OPS}/stage", headers=ha).json()["data"]["eligible"] is False
-    seed(env, a["id"], 1, tree_level=2, placement_side="RIGHT")
     p = env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={}, headers=env["admin"])
     assert p.status_code == 200, p.text
     hist = p.json()["data"]["history"]
     assert sorted((h["from_stage"], h["to_stage"]) for h in hist) == [(1, 2), (2, 3)]
+    # a Leader cannot promote themself
+    assert env["client"].post(f"{OPS}/leaders/{a['id']}/stage/promote", json={}, headers=ha).status_code in (401, 403)
+
+
+def test_thirty_third_leader_is_refused(env):
+    for n in range(1, 33):
+        env["create"](n)
+    r = env["client"].post(L, json=leader_payload(33), headers=env["admin"])
+    assert r.status_code == 409 and "LEADER_LIMIT_REACHED" in r.text
 
 
 # ------------------------------------------------------------------ R4 128 members per Leader
-def test_leader_capacity_is_128_and_teams_do_not_mix(env):
+def test_leader_capacity_is_128_and_teams_do_not_mix(env, monkeypatch):
+    monkeypatch.setattr(settings, "LEADER_FEE_REQUIRED", False)
     a, _ = leader_headers(env, 1)
     b, _ = leader_headers(env, 2)
     seed(env, a["id"], 127, status="APPROVED")

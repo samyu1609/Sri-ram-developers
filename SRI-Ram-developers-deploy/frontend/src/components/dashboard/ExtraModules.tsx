@@ -17,7 +17,6 @@ export type ActionCenterProps = {
   overduePending: number;
   freeFirstLevelSlots: number;
   nextMeeting?: { title: string; starts_at?: string | null } | null;
-  meetingHoldTitle?: string | null;
   stageTodo: string[];
 };
 
@@ -25,10 +24,6 @@ export type ActionCenterProps = {
 export const LeaderActionCenter: React.FC<ActionCenterProps> = (p) => {
   const { pt } = usePt();
   const rows: { key: string; tone: 'rose' | 'amber' | 'sky' | 'slate'; icon: React.ReactNode; text: string; to: string; cta: string }[] = [];
-  if (p.meetingHoldTitle) {
-    rows.push({ key: 'hold', tone: 'rose', icon: <AlertTriangle className="h-4 w-4" />, to: '/leader/commission', cta: pt('portal.act.cta.comm', 'See commission'),
-      text: pt('portal.act.hold', 'Commission is on hold because you missed "{t}". Attend the next meeting.', { t: p.meetingHoldTitle }) });
-  }
   if (p.pendingApprovals > 0) {
     rows.push({ key: 'appr', tone: 'amber', icon: <UserPlus className="h-4 w-4" />, to: '/leader/members', cta: pt('portal.act.cta.review', 'Review'),
       text: pt('portal.act.pending', '{n} member registration(s) are waiting for review.', { n: p.pendingApprovals }) });
@@ -39,7 +34,7 @@ export const LeaderActionCenter: React.FC<ActionCenterProps> = (p) => {
   }
   if (p.nextMeeting) {
     rows.push({ key: 'meet', tone: 'sky', icon: <CalendarClock className="h-4 w-4" />, to: '/leader/dashboard', cta: '',
-      text: pt('portal.act.meeting', 'Next meeting: {t} on {d}. Attendance decides your commission.', { t: p.nextMeeting.title, d: p.nextMeeting.starts_at ? formatDateTime(p.nextMeeting.starts_at) : '—' }) });
+      text: pt('portal.act.meeting2', 'Next meeting: {t} on {d}.', { t: p.nextMeeting.title, d: p.nextMeeting.starts_at ? formatDateTime(p.nextMeeting.starts_at) : '—' }) });
   }
   if (p.freeFirstLevelSlots > 0) {
     rows.push({ key: 'slot', tone: 'slate', icon: <UserPlus className="h-4 w-4" />, to: '/leader/members', cta: pt('portal.act.cta.invite', 'Share invite'),

@@ -70,6 +70,8 @@ PERMISSION_CATALOG = [
     ("estate:manage_own", "Manage Own Post-Sale Estate Add-ons", "estate"),
     ("enquiries:manage", "Manage Customer Enquiries", "enquiries"),
     ("visits:manage", "Manage Property Site Visits", "visits"),
+    ("enquiries:read", "View Customer Enquiries", "enquiries"),
+    ("visits:read", "View Property Site Visits", "visits"),
     ("employees:manage", "Manage Staff Directory", "employees"),
     ("audit:read", "Inspect Regulatory Audit Trail", "audit"),
     ("meetings:manage", "Create Leader Meetings, Mark Attendance & Follow Up", "meetings"),

@@ -1,16 +1,11 @@
-"""Phase 25 part 4C - Leader "next stage" rule.
+"""Leader stage record.
 
-The business answer was not given, so this is an explicit, configurable DEFAULT (confirm with the business):
+A Leader at stage ``n`` (1 = new) may be moved to stage ``n + 1`` by an Admin when:
+  1. the Leader account is ACTIVE, KYC is VERIFIED and (if LEADER_FEE_REQUIRED) the joining fee is VERIFIED;
+  2. an Admin confirms the promotion (nothing is promoted automatically).
 
-  A Leader at stage ``n`` (1 = new) may move to stage ``n + 1`` when ALL of these are true
-    1. Leader account is ACTIVE, KYC is VERIFIED and (if LEADER_FEE_REQUIRED) the joining fee is VERIFIED.
-    2. Tree level ``n`` of the Leader's APPROVED binary tree is filled to at least LEADER_STAGE_LEVEL_FILL_PERCENT
-       of its ``2 ** n`` slots (stage 1 -> level 1, stage 2 -> level 2 ...).
-    3. Attendance in the last LEADER_STAGE_ATTENDANCE_WINDOW completed meetings is at least
-       LEADER_STAGE_MIN_ATTENDANCE_PERCENT. EXCUSED meetings are left out; with no completed meeting yet the check passes.
-    4. An Admin confirms the promotion (nothing is promoted automatically). The server re-evaluates at that moment.
-
-Stage never goes down and never skips. It carries no money: commission is a separate, legally gated module.
+Team size (tree fill) and meeting attendance are shown for information only. They never gate a stage,
+a payment, a commission or a payout. Stage never goes down, never skips and carries no money.
 """
 from decimal import Decimal
 from typing import List, Optional
@@ -77,24 +72,13 @@ def evaluate(db: Session, acct: LeaderAccount) -> dict:
             else "Joining fee is not verified")
 
     levels = level_counts(db, acct.id)
-    lvl = min(stage, 7)
-    slots = 2 ** lvl
-    need = -(-slots * settings.LEADER_STAGE_LEVEL_FILL_PERCENT // 100)          # ceiling
-    add("LEVEL_FILLED", levels[lvl] >= need, f"Level {lvl}: {levels[lvl]} of {need} required ({slots} slots)")
-
     att = attendance_stats(db, acct.id)
-    need_pct = settings.LEADER_STAGE_MIN_ATTENDANCE_PERCENT
-    if att["percent"] is None:
-        add("ATTENDANCE", True, "No completed meeting yet to judge")
-    else:
-        add("ATTENDANCE", att["percent"] >= need_pct, f"Attendance {att['percent']}% (needs {need_pct}%) over the last {att['considered']} meetings")
 
     at_top = stage >= top
     eligible = (not at_top) and all(c["ok"] for c in checks)
     return {"stage": stage, "max_stage": top, "next_stage": None if at_top else stage + 1, "at_top": at_top, "eligible": eligible,
             "checks": checks, "levels": [{"level": lv, "filled": levels[lv], "slots": 2 ** lv} for lv in range(1, 8)], "attendance": att,
-            "rule": {"level_fill_percent": settings.LEADER_STAGE_LEVEL_FILL_PERCENT, "min_attendance_percent": need_pct,
-                     "attendance_window": settings.LEADER_STAGE_ATTENDANCE_WINDOW}}
+            "rule": {"attendance_window": settings.LEADER_STAGE_ATTENDANCE_WINDOW}}
 
 
 def history(db: Session, leader_id) -> List[dict]:

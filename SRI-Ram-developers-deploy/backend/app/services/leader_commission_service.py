@@ -25,7 +25,7 @@ from backend.app.models.land_allocation import PlotBooking
 from backend.app.models.leader_account import LeaderAccount
 from backend.app.models.leader_commission import CommissionSignoff, LeaderCommission, LeaderLandHolding
 from backend.app.models.member_onboarding import MemberRegistration
-from backend.app.services import brokerage_rules, leader_fee_service, meeting_service, notification_service
+from backend.app.services import brokerage_rules, leader_fee_service, notification_service
 from backend.app.services.audit_service import log_audit_event
 from backend.app.services.auth_service import now_utc
 
@@ -128,13 +128,6 @@ def _decorate(db: Session, rows: List[LeaderCommission]) -> List[dict]:
     return out
 
 
-def _hold(db: Session, leader_id) -> None:
-    hold = meeting_service.latest_commission_meeting_hold(db, leader_id)
-    if hold:
-        raise AppException("Commission approval and payout are on hold after a missed Leader meeting. Attend a later meeting "
-                           "or be marked excused by the Administrator.", 409, "COMMISSION_MEETING_HOLD", details=hold)
-
-
 def _leader_ready(db: Session, acct: LeaderAccount) -> None:
     if acct.status != "ACTIVE":
         raise AppException(f"The Leader is {acct.status}; commission cannot move.", 409, "LEADER_NOT_ACTIVE")
@@ -224,7 +217,6 @@ def decide(db: Session, actor: User, commission_id: UUID, decision: str, *, refe
             if c.calculated_by == actor.id:
                 raise ForbiddenException("A commission must be approved by a different Admin than the one who calculated it.")
             _leader_ready(db, acct)
-            _hold(db, acct.id)
             c.status, c.approved_by, c.approved_at = "APPROVED", actor.id, now_utc()
             action = "LEADER_COMMISSION_APPROVED"
         elif decision == "PAY":
@@ -234,7 +226,6 @@ def decide(db: Session, actor: User, commission_id: UUID, decision: str, *, refe
             if len(ref) < 3:
                 raise AppException("The payout (bank) reference is required.", 422, "PAYOUT_REFERENCE_REQUIRED")
             _leader_ready(db, acct)
-            _hold(db, acct.id)
             c.status, c.paid_by, c.paid_at, c.payout_reference = "PAID", actor.id, now_utc(), ref
             action = "LEADER_COMMISSION_PAID"
         else:
@@ -278,7 +269,6 @@ def leader_view(db: Session, acct: LeaderAccount) -> dict:
             tot["paid"] += r.net_amount
     st = engine_state(db)
     return {"engine_enabled": st["enabled"], "rate_percent": st["rate_percent"], "tds_percent": st["tds_percent"],
-            "meeting_hold": meeting_service.latest_commission_meeting_hold(db, acct.id),
             "totals_net": {k: _m(v) for k, v in tot.items()}, "items": _decorate(db, rows)}
 
 

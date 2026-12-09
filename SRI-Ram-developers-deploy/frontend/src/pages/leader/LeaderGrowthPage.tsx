@@ -25,18 +25,13 @@ export const LeaderGrowthPage: React.FC = () => {
         : stage.data && <StageCard s={stage.data} />}
 
       <Panel title={pt('portal.ops.comm.title', 'Sales commission')}
-        hint={pt('portal.ops.comm.hint', 'Paid on plot sales to your own members, after the office approves. Missed meetings put approval on hold.')}>
+        hint={pt('portal.ops.comm.hint2', 'Paid on plot sales to your own members, only after the office approves. Meeting attendance never affects commission.')}>
         {comm.isLoading && <LoadingState bare label={pt('portal.pf.loading', 'Loading')} />}
         {comm.isError && <ErrorState bare message={errText(comm.error, pt('portal.ops.err', 'Could not load this.'))} onRetry={() => comm.refetch()} />}
         {comm.data && (
           <div className="space-y-3">
             {!comm.data.engine_enabled && (
               <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{pt('portal.ops.comm.off', 'Commission is not active yet. Amounts appear here once the office starts it.')}</p>
-            )}
-            {comm.data.meeting_hold && (
-              <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                <PauseCircle className="h-4 w-4" />{pt('portal.ops.comm.hold', 'On hold after missed meeting "{t}". Attend the next one.', { t: comm.data.meeting_hold.title })}
-              </p>
             )}
             <div className="grid gap-3 sm:grid-cols-3 text-sm">
               <div className="rounded-lg border border-slate-200 p-3"><div className="text-[11px] text-slate-500">{pt('portal.ops.comm.waiting', 'Waiting for approval')}</div><div className="text-lg font-bold">{money(comm.data.totals_net.calculated)}</div></div>

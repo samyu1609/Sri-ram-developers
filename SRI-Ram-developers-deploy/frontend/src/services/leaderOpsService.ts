@@ -8,7 +8,7 @@ export interface StageOverview {
   checks: StageCheck[];
   levels: { level: number; filled: number; slots: number }[];
   attendance: { considered: number; present: number; absent: number; excused: number; percent: number | null };
-  rule: { level_fill_percent: number; min_attendance_percent: number; attendance_window: number };
+  rule: { attendance_window: number };
   history: { id: string; from_stage: number; to_stage: number; note: string | null; created_at: string | null }[];
 }
 
@@ -30,7 +30,6 @@ export interface CommissionPreview {
 }
 export interface LeaderCommissionView {
   engine_enabled: boolean; rate_percent: string; tds_percent: string;
-  meeting_hold: { title: string; starts_at: string } | null;
   totals_net: { calculated: string; approved: string; paid: string }; items: Commission[];
 }
 export interface LandHolding {
