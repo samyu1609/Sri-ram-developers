@@ -18,6 +18,9 @@ import { ConstructionGuidePage } from '@/pages/public/ConstructionGuidePage';
 import { LandBuyingGuidePage } from '@/pages/public/LandBuyingGuidePage';
 import { ApprovalsPage } from '@/pages/public/ApprovalsPage';
 import { FuturePlansPage } from '@/pages/public/FuturePlansPage';
+import { AdminMeetingsPage } from '@/pages/meetings/AdminMeetingsPage';
+import { LeaderMeetingsPage } from '@/pages/meetings/LeaderMeetingsPage';
+import { AdminCms } from '@/pages/admin/AdminCms';
 import { GalleryPage } from '@/pages/public/GalleryPage';
 import { FaqPage } from '@/pages/public/FaqPage';
 import { LegalPage } from '@/pages/public/LegalPage';
@@ -210,6 +213,8 @@ export const router = createBrowserRouter([
       { path: 'reports', element: withSuspenseAndBoundary(ReportsPage) },
       { path: 'settings', element: withSuspenseAndBoundary(SettingsPage) },
       { path: 'audit', element: withSuspenseAndBoundary(AuditLogsPage) },
+      { path: 'meetings', element: <PermissionGate permission="meetings:manage">{withSuspenseAndBoundary(AdminMeetingsPage)}</PermissionGate> },
+      { path: 'cms', element: withSuspenseAndBoundary(AdminCms) },
       { path: 'profile', element: withSuspenseAndBoundary(AdminProfilePage) },
       { path: 'erp/command-center', element: withSuspenseAndBoundary(OwnerCommandCenterPage) },
       { path: 'erp/pending-dues', element: withSuspenseAndBoundary(PendingDuesCalculatorPage) },
@@ -239,6 +244,7 @@ export const router = createBrowserRouter([
       { path: 'commission', element: <PermissionGate permission="portfolio:read_own">{withSuspenseAndBoundary(LeaderGrowthPage)}</PermissionGate> },
       // Phase 25: the old buyer/partner network browser is replaced by the unified Phase 19 team tree.
       { path: 'network', element: <Navigate to="/leader/team" replace /> },
+      { path: 'meetings', element: <PermissionGate permission="meetings:read_own">{withSuspenseAndBoundary(LeaderMeetingsPage)}</PermissionGate> },
       { path: 'land', element: withSuspenseAndBoundary(LandPage) },
     ],
   },

@@ -18,6 +18,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useLanguage } from '@/context/LanguageContext';
+import { FAQ_GROUPS, pick } from '@/data/publicContent';
 
 export const AdminCms: React.FC = () => {
   const { t, language } = useLanguage();
@@ -60,31 +61,31 @@ export const AdminCms: React.FC = () => {
           onClick={() => setActiveTab('soils')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'soils'
-              ? 'bg-white text-emerald-300 shadow-sm'
+              ? 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200'
               : 'text-navy-600 hover:bg-navy-50'
           }`}
         >
           <Database className="w-4 h-4" />
-          <span>Soil Types & Bearing (8 Types)</span>
+          <span>Soil Types & Bearing ({soilList.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('approvals')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'approvals'
-              ? 'bg-white text-emerald-300 shadow-sm'
+              ? 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200'
               : 'text-navy-600 hover:bg-navy-50'
           }`}
         >
           <FileCheck2 className="w-4 h-4" />
-          <span>Statutory Approvals & Orders</span>
+          <span>Statutory Approvals & Orders ({docList.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('faqs')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             activeTab === 'faqs'
-              ? 'bg-white text-emerald-300 shadow-sm'
+              ? 'bg-white text-emerald-800 shadow-sm ring-1 ring-emerald-200'
               : 'text-navy-600 hover:bg-navy-50'
           }`}
         >
@@ -98,6 +99,8 @@ export const AdminCms: React.FC = () => {
         <div className="space-y-4">
           {isSoilLoading ? (
             <LoadingState variant="skeleton-cards" count={4} />
+          ) : soilList.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-navy-600">No soil types have been added yet.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {soilList.map((soil: any) => (
@@ -141,6 +144,8 @@ export const AdminCms: React.FC = () => {
         <div className="space-y-4">
           {isDocLoading ? (
             <LoadingState variant="skeleton-table" count={4} />
+          ) : docList.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-navy-200 bg-white p-8 text-center text-sm text-navy-600">No approval documents have been published yet. Upload them from Documents and mark them public once verified.</p>
           ) : (
             <div className="bg-white rounded-2xl border border-navy-100 shadow-sm overflow-hidden">
               <div className="overflow-x-auto"><table className="min-w-[640px] w-full text-left text-xs text-navy-800">
@@ -158,12 +163,18 @@ export const AdminCms: React.FC = () => {
                     <tr key={doc.id || i} className="hover:bg-emerald-50/20">
                       <td className="px-5 py-3.5 font-bold text-navy-900">{doc.document_type}</td>
                       <td className="px-5 py-3.5 font-semibold text-emerald-800">{doc.title}</td>
-                      <td className="px-5 py-3.5 font-mono text-navy-600">{doc.document_number}</td>
-                      <td className="px-5 py-3.5">{doc.issued_date || '2023-08-15'}</td>
+                      <td className="px-5 py-3.5 text-navy-600">{doc.issuing_authority || '-'}<div className="font-mono text-[11px]">{doc.approval_number || '-'}</div></td>
+                      <td className="px-5 py-3.5">{doc.document_date || '-'}</td>
                       <td className="px-5 py-3.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> 100% Certified
-                        </span>
+                        {doc.is_verified ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3" /> Verified
+                          </span>
+                        ) : (
+                          <span className="inline-flex text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                            {doc.verification_status || 'Pending'}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -177,30 +188,21 @@ export const AdminCms: React.FC = () => {
       {/* Tab 3: FAQs */}
       {activeTab === 'faqs' && (
         <div className="bg-white rounded-2xl border border-navy-100 shadow-sm p-6 space-y-4 text-xs text-navy-700">
-          <div className="flex items-center justify-between pb-3 border-b border-navy-100">
-            <h3 className="font-serif text-base font-bold text-navy-950">
-              Published Legal & Technical FAQs
-            </h3>
+          <div className="pb-3 border-b border-navy-100">
+            <h3 className="font-serif text-base font-bold text-navy-950">Published FAQs</h3>
+            <p className="mt-1 text-navy-500">These answers are shown on the public <a href="/faq" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline">FAQ page</a>.</p>
           </div>
-          <div className="space-y-3">
-            <div className="p-4 rounded-xl bg-navy-50/50 border border-navy-100">
-              <div className="font-bold text-navy-900 mb-1">
-                Q1: How do I verify DTCP approval validity for Perundurai layouts?
-              </div>
-              <p className="leading-relaxed text-navy-600">
-                For each layout, publish only the approval records verified by an authorized administrator.
-              </p>
+          {FAQ_GROUPS.map((g) => (
+            <div key={g.id} className="space-y-2">
+              <h4 className="text-[11px] font-bold uppercase tracking-wider text-navy-500">{pick(g.title, language)}</h4>
+              {g.items.map((it, k) => (
+                <div key={k} className="p-4 rounded-xl bg-navy-50/50 border border-navy-100">
+                  <div className="font-bold text-navy-900 mb-1">{pick(it.q, language)}</div>
+                  <p className="leading-relaxed text-navy-600">{pick(it.a, language)}</p>
+                </div>
+              ))}
             </div>
-
-            <div className="p-4 rounded-xl bg-navy-50/50 border border-navy-100">
-              <div className="font-bold text-navy-900 mb-1">
-                Q2: What is the mandatory foundation depth for Black Cotton vs Red Soil?
-              </div>
-              <p className="leading-relaxed text-navy-600">
-                Black cotton expansive clay demands under-reamed piles or raft foundations reaching stable hard strata (minimum 8-10 feet), whereas red loamy soils typically support isolated RCC (Reinforced Cement Concrete) column footings at 5-6 feet depth.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       )}
     </div>
